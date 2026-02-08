@@ -1,0 +1,13 @@
+langchain
+langchain-community
+langchain-qdrant
+qdrant-client
+fastembed
+pypdf
+python-docx
+unstructured
+fastapi
+uvicorn
+python-multipart
+langchain-ollama
+pytest

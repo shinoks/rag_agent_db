@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dodawanie do bazy danych agenta</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fira+Code&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <h1>🚀 Dodawanie do bazy danych agenta</h1>
+
+        <nav>
+            <div class="nav-item active" onclick="showTab('files', event)">Pliki</div>
+            <div class="nav-item" onclick="showTab('chunks', event)">Fragmenty (Chunki)</div>
+            <div class="nav-item" onclick="showTab('tester', event)">Tester Agenta</div>
+        </nav>
+
+        <section id="tab-files">
+            <div id="drop-zone" class="upload-area">
+                <p>Przeciągnij i upuść pliki tutaj lub kliknij, aby wybrać</p>
+                <input type="file" id="file-input" hidden multiple>
+            </div>
+
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h2>Wgrane Pliki</h2>
+                    <button class="btn btn-primary" onclick="scanFiles(event)">🔄 Skanuj i Synchronizuj</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nazwa</th>
+                            <th>Rozmiar</th>
+                            <th>Data modyfikacji</th>
+                        </tr>
+                    </thead>
+                    <tbody id="file-list"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="tab-chunks" style="display:none;">
+            <div class="card">
+                <h2>Fragmenty w bazie wektorowej</h2>
+                <div id="chunk-list"></div>
+                <button class="btn btn-primary" id="load-more" onclick="loadChunks(true)">Załaduj więcej</button>
+            </div>
+        </section>
+
+        <section id="tab-tester" style="display:none;">
+            <div class="card">
+                <h2>Czat z Agentem (RAG)</h2>
+                <p style="color:var(--text-dim); margin-bottom:1rem;">Zadaj pytanie, a agent odpowie na podstawie
+                    wgranych dokumentów przy użyciu modelu Ollama.</p>
+                <div id="chat-window" class="chunk-content"
+                    style="height:400px; overflow-y:auto; margin-bottom:1rem; display:flex; flex-direction:column; gap:1rem;">
+                    <div style="color:var(--text-dim); font-style:italic;">Tu pojawi się historia rozmowy...</div>
+                </div>
+                <div style="display:flex; gap:1rem;">
+                    <input type="text" id="chat-input" placeholder="Zadaj pytanie..."
+                        style="flex:1; background:#0f172a; border:1px solid var(--border); border-radius:0.5rem; padding:0.75rem; color:white;">
+                    <button class="btn btn-primary" onclick="askAgent()">Wyślij</button>
+                </div>
+            </div>
+            <div id="sources-area" style="display:none;">
+                <h3>Źródła odpowiedzi:</h3>
+                <div id="sources-list" style="margin-top:1rem;"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <h2>Edytuj Fragment</h2>
+            <textarea id="edit-content"></textarea>
+            <div style="margin-top:1rem; display:flex; gap:1rem; justify-content:flex-end;">
+                <button class="btn" onclick="closeModal()">Anuluj</button>
+                <button class="btn btn-primary" onclick="saveChunk()">Zapisz zmiany</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+
+</html>
