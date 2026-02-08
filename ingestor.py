@@ -7,7 +7,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_qdrant import QdrantVectorStore
 from langchain_community.embeddings.fastembed import FastEmbedEmbeddings
 from qdrant_client import QdrantClient
-from config import INPUT_FOLDER, STORAGE_FOLDER, COLLECTION_NAME, EMBEDDING_MODEL
+from config import INPUT_FOLDER, STORAGE_FOLDER, COLLECTION_NAME, EMBEDDING_MODEL, QDRANT_MODE, QDRANT_URL, QDRANT_API_KEY
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
@@ -38,8 +38,13 @@ def process_files():
     # Initialize components
     embeddings = FastEmbedEmbeddings(model_name=EMBEDDING_MODEL)
     
-    # Initialize Qdrant Client (local mode)
-    client = QdrantClient(path=STORAGE_FOLDER)
+    # Initialize Qdrant Client (support path or url)
+    if QDRANT_MODE == "url":
+        client = QdrantClient(url=QDRANT_URL, api_key=QDRANT_API_KEY)
+        logger.info(f"Connecting to Qdrant at {QDRANT_URL}")
+    else:
+        client = QdrantClient(path=STORAGE_FOLDER)
+        logger.info(f"Using local Qdrant storage at {STORAGE_FOLDER}")
 
     # Ensure collection exists
     if not client.collection_exists(COLLECTION_NAME):

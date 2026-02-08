@@ -13,6 +13,17 @@ Kompletny system RAG (Retrieval-Augmented Generation) z interfejsem graficznym d
     - Chatowania z agentem (RAG) z podglądem źródeł.
 - **Prywatność**: Wszystkie dane i modele (Ollama) działają lokalnie na Twoim komputerze.
 
+## ⚙️ Konfiguracja Bazy Qdrant
+Program domyślnie używa lokalnego folderu `qdrant_storage`. Możesz to zmienić w pliku `config.py` lub przez zmienne środowiskowe:
+
+- **Tryb lokalny (domyślny)**: 
+  `QDRANT_MODE="path"`
+  Dane są zapisywane w folderze projektu.
+- **Instancja zewnętrzna (np. Docker)**: 
+  `QDRANT_MODE="url"`
+  `QDRANT_URL="http://localhost:6333"`
+  Pozwala to na podpięcie się do już działającego kontenera lub serwera Qdrant.
+
 ## 🚀 Instalacja
 
 ### 1. Wymagania systemowe

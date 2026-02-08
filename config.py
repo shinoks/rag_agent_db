@@ -8,6 +8,10 @@ INPUT_FOLDER = os.getenv("INPUT_FOLDER", "data")
 STORAGE_FOLDER = os.getenv("STORAGE_FOLDER", "qdrant_storage")
 
 # Qdrant settings
+# MODE can be "path" (local disk) or "url" (remote/standalone instance)
+QDRANT_MODE = os.getenv("QDRANT_MODE", "path") 
+QDRANT_URL = os.getenv("QDRANT_URL", "http://localhost:6333")
+QDRANT_API_KEY = os.getenv("QDRANT_API_KEY", None)
 COLLECTION_NAME = os.getenv("COLLECTION_NAME", "documents")
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5")
 

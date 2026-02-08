@@ -13,12 +13,17 @@ from langchain_ollama import ChatOllama
 from langchain_qdrant import QdrantVectorStore
 from langchain_community.embeddings.fastembed import FastEmbedEmbeddings
 
-from config import INPUT_FOLDER, STORAGE_FOLDER, COLLECTION_NAME, EMBEDDING_MODEL, OLLAMA_MODEL, OLLAMA_BASE_URL
+from config import INPUT_FOLDER, STORAGE_FOLDER, COLLECTION_NAME, EMBEDDING_MODEL, OLLAMA_MODEL, OLLAMA_BASE_URL, QDRANT_MODE, QDRANT_URL, QDRANT_API_KEY
 from ingestor import process_files
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+def get_qdrant_client():
+    if QDRANT_MODE == "url":
+        return QdrantClient(url=QDRANT_URL, api_key=QDRANT_API_KEY)
+    return QdrantClient(path=STORAGE_FOLDER)
 
 app = FastAPI(title="Dodawanie do bazy danych agenta")
 
@@ -49,7 +54,7 @@ async def root():
 async def chat_with_agent(request: ChatRequest):
     try:
         embeddings = FastEmbedEmbeddings(model_name=EMBEDDING_MODEL)
-        client = QdrantClient(path=STORAGE_FOLDER)
+        client = get_qdrant_client()
         
         vector_store = QdrantVectorStore(
             client=client,
@@ -118,7 +123,7 @@ async def scan_files():
 
 @app.get("/chunks")
 async def get_chunks(limit: int = 50, offset: Optional[str] = None):
-    client = QdrantClient(path=STORAGE_FOLDER)
+    client = get_qdrant_client()
     try:
         # We need to scroll through points to get content and metadata
         result, next_offset = client.scroll(
@@ -144,7 +149,7 @@ async def get_chunks(limit: int = 50, offset: Optional[str] = None):
 
 @app.delete("/chunks/{chunk_id}")
 async def delete_chunk(chunk_id: str):
-    client = QdrantClient(path=STORAGE_FOLDER)
+    client = get_qdrant_client()
     try:
         client.delete(
             collection_name=COLLECTION_NAME,
@@ -158,7 +163,7 @@ async def delete_chunk(chunk_id: str):
 
 @app.put("/chunks/{chunk_id}")
 async def update_chunk(chunk_id: str, update: ChunkUpdate):
-    client = QdrantClient(path=STORAGE_FOLDER)
+    client = get_qdrant_client()
     try:
         # Update payload in Qdrant
         client.set_payload(
